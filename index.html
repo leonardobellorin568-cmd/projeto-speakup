@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speak Up — Escola de Idiomas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #6C3FC5;
+    --purple-dark: #4A2A8A;
+    --purple-light: #9B6FE8;
+    --purple-pale: #F3EEFF;
+    --white: #FFFFFF;
+    --gray: #6B7280;
+    --dark: #1A0A2E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; color: var(--dark); background: var(--white); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 6%; background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px); border-bottom: 1px solid #eee;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--purple); font-weight: 700; }
+  .logo span { color: var(--purple-light); }
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul a { text-decoration: none; color: var(--dark); font-size: 0.95rem; font-weight: 400; transition: color 0.2s; }
+  nav ul a:hover { color: var(--purple); }
+  .btn-nav {
+    background: var(--purple); color: white; padding: 0.6rem 1.5rem;
+    border-radius: 50px; text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    transition: background 0.2s;
+  }
+  .btn-nav:hover { background: var(--purple-dark); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 8rem 6% 4rem;
+    background: linear-gradient(135deg, var(--purple-pale) 0%, #fff 60%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -100px; right: -100px;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(108,63,197,0.12) 0%, transparent 70%);
+  }
+  .hero-content { max-width: 580px; }
+  .hero-tag {
+    display: inline-block; background: var(--purple-pale); color: var(--purple);
+    padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.85rem; font-weight: 500;
+    margin-bottom: 1.5rem; border: 1px solid rgba(108,63,197,0.2);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 3.8rem);
+    line-height: 1.15; margin-bottom: 1.5rem; color: var(--dark);
+  }
+  .hero h1 em { color: var(--purple); font-style: normal; }
+  .hero p { font-size: 1.1rem; color: var(--gray); line-height: 1.7; margin-bottom: 2.5rem; font-weight: 300; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--purple); color: white; padding: 0.9rem 2rem;
+    border-radius: 50px; text-decoration: none; font-weight: 500; font-size: 1rem;
+    transition: all 0.2s; box-shadow: 0 4px 20px rgba(108,63,197,0.3);
+  }
+  .btn-primary:hover { background: var(--purple-dark); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent; color: var(--purple); padding: 0.9rem 2rem;
+    border-radius: 50px; text-decoration: none; font-weight: 500; font-size: 1rem;
+    border: 2px solid var(--purple); transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: var(--purple-pale); }
+  .hero-img {
+    position: absolute; right: 6%; top: 50%; transform: translateY(-50%);
+    width: 420px; height: 420px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-light) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8rem; opacity: 0.9;
+  }
+  .stats {
+    display: flex; gap: 3rem; margin-top: 3rem; padding-top: 2rem;
+    border-top: 1px solid rgba(108,63,197,0.15);
+  }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--purple); font-weight: 700; }
+  .stat-label { font-size: 0.85rem; color: var(--gray); }
+
+  /* CURSOS */
+  .cursos { padding: 6rem 6%; background: var(--white); }
+  .section-header { text-align: center; margin-bottom: 4rem; }
+  .section-tag { color: var(--purple); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-top: 0.5rem; }
+  .cursos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+  .curso-card {
+    border: 1px solid #eee; border-radius: 20px; padding: 2rem;
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .curso-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--purple), var(--purple-light));
+  }
+  .curso-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(108,63,197,0.12); border-color: transparent; }
+  .curso-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .curso-nivel {
+    display: inline-block; background: var(--purple-pale); color: var(--purple);
+    padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.8rem; font-weight: 500; margin-bottom: 1rem;
+  }
+  .curso-card h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.75rem; }
+  .curso-card p { color: var(--gray); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .curso-info { display: flex; gap: 1rem; font-size: 0.85rem; color: var(--gray); }
+  .curso-info span::before { content: '✓ '; color: var(--purple); }
+
+  /* NIVELAMENTO CTA */
+  .nivelamento-cta {
+    padding: 5rem 6%; text-align: center;
+    background: linear-gradient(135deg, var(--purple-dark) 0%, var(--purple) 100%);
+    color: white;
+  }
+  .nivelamento-cta h2 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 1rem; }
+  .nivelamento-cta p { font-size: 1.1rem; opacity: 0.85; margin-bottom: 2rem; font-weight: 300; }
+  .btn-white {
+    background: white; color: var(--purple); padding: 1rem 2.5rem;
+    border-radius: 50px; text-decoration: none; font-weight: 500; font-size: 1rem;
+    transition: all 0.2s; display: inline-block;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 6%; text-align: center;
+    background: var(--dark); color: rgba(255,255,255,0.5); font-size: 0.9rem;
+  }
+  footer a { color: var(--purple-light); text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .hero-img { display: none; }
+    .stats { gap: 1.5rem; }
+    nav ul { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Speak<span>Up</span></div>
+  <ul>
+    <li><a href="#cursos">Cursos</a></li>
+    <li><a href="nivelamento.html">Teste de Nível</a></li>
+    <li><a href="login.html">Área Restrita</a></li>
+  </ul>
+  <a href="nivelamento.html" class="btn-nav">Fazer Nivelamento</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">🎓 Escola de Idiomas</div>
+    <h1>Aprenda inglês do jeito <em>certo</em> para você</h1>
+    <p>Na Speak Up, identificamos seu nível atual e colocamos você na turma perfeita. Sem frustração, sem repetição — só evolução.</p>
+    <div class="hero-btns">
+      <a href="nivelamento.html" class="btn-primary">Fazer teste gratuito</a>
+      <a href="#cursos" class="btn-secondary">Ver cursos</a>
+    </div>
+    <div class="stats">
+      <div><div class="stat-num">500+</div><div class="stat-label">Alunos formados</div></div>
+      <div><div class="stat-num">8</div><div class="stat-label">Níveis de curso</div></div>
+      <div><div class="stat-num">100%</div><div class="stat-label">Online ou presencial</div></div>
+    </div>
+  </div>
+  <div class="hero-img">🗣️</div>
+</section>
+
+<section class="cursos" id="cursos">
+  <div class="section-header">
+    <div class="section-tag">Nossos Cursos</div>
+    <h2>Encontre o seu nível</h2>
+  </div>
+  <div class="cursos-grid">
+    <div class="curso-card">
+      <div class="curso-icon">🌱</div>
+      <div class="curso-nivel">Básico</div>
+      <h3>English Starter</h3>
+      <p>Para quem nunca estudou inglês ou tem conhecimento mínimo. Foco em vocabulário, saudações e frases do cotidiano.</p>
+      <div class="curso-info"><span>6 meses</span><span>3x por semana</span></div>
+    </div>
+    <div class="curso-card">
+      <div class="curso-icon">📘</div>
+      <div class="curso-nivel">Elementar</div>
+      <h3>Basic Communication</h3>
+      <p>Você já conhece algumas palavras e quer começar a formar frases. Gramática essencial e conversação simples.</p>
+      <div class="curso-info"><span>6 meses</span><span>3x por semana</span></div>
+    </div>
+    <div class="curso-card">
+      <div class="curso-icon">💬</div>
+      <div class="curso-nivel">Intermediário</div>
+      <h3>Real English</h3>
+      <p>Já se comunica mas quer fluidez. Conversação avançada, expressões idiomáticas e inglês para o trabalho.</p>
+      <div class="curso-info"><span>8 meses</span><span>3x por semana</span></div>
+    </div>
+    <div class="curso-card">
+      <div class="curso-icon">🚀</div>
+      <div class="curso-nivel">Avançado</div>
+      <h3>Fluency Pro</h3>
+      <p>Domínio completo do idioma. Debate, escrita acadêmica, preparação para certificações internacionais.</p>
+      <div class="curso-info"><span>8 meses</span><span>3x por semana</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="nivelamento-cta">
+  <h2>Não sabe qual curso é o seu?</h2>
+  <p>Faça nosso teste de nivelamento gratuito em menos de 10 minutos e descubra onde você está.</p>
+  <a href="nivelamento.html" class="btn-white">Começar teste agora →</a>
+</section>
+
+<footer>
+  <p>© 2025 Speak Up Escola de Idiomas · <a href="login.html">Acesso Secretaria</a></p>
+</footer>
+
+</body>
+</html>

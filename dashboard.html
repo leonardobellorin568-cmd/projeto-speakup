@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Speak Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --purple: #6C3FC5; --purple-dark: #4A2A8A; --purple-light: #9B6FE8;
+    --purple-pale: #F3EEFF; --white: #fff; --gray: #6B7280; --dark: #1A0A2E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: #F8F7FC; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; top: 0; left: 0; width: 240px; height: 100vh;
+    background: var(--dark); padding: 2rem 1.5rem; display: flex; flex-direction: column;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: white; margin-bottom: 0.25rem; }
+  .logo span { color: var(--purple-light); }
+  .sidebar-sub { color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-bottom: 2.5rem; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+    border-radius: 10px; color: rgba(255,255,255,0.6); font-size: 0.9rem;
+    margin-bottom: 0.25rem; cursor: pointer; transition: all 0.2s; text-decoration: none;
+  }
+  .sidebar-item:hover, .sidebar-item.ativo { background: rgba(108,63,197,0.3); color: white; }
+  .sidebar-bottom { margin-top: auto; }
+  .btn-logout {
+    width: 100%; padding: 0.75rem; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6);
+    border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-logout:hover { background: rgba(239,68,68,0.2); color: #FCA5A5; }
+
+  /* MAIN */
+  .main { margin-left: 240px; padding: 2.5rem; }
+  .page-header { margin-bottom: 2rem; }
+  .page-header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; }
+  .page-header p { color: var(--gray); margin-top: 0.25rem; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+  .stat-card {
+    background: white; border-radius: 16px; padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .stat-label { font-size: 0.8rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--purple); margin-top: 0.25rem; }
+  .stat-card.destaque { background: var(--purple); }
+  .stat-card.destaque .stat-label { color: rgba(255,255,255,0.7); }
+  .stat-card.destaque .stat-value { color: white; }
+
+  /* TABELA */
+  .table-card {
+    background: white; border-radius: 20px; padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+  .table-header h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; }
+  .search-input {
+    padding: 0.6rem 1rem; border: 1.5px solid #E5E7EB; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none;
+    transition: border-color 0.2s; width: 220px;
+  }
+  .search-input:focus { border-color: var(--purple); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 0.8rem; font-weight: 500; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; padding: 0.75rem 1rem; border-bottom: 1px solid #F0F0F0; }
+  td { padding: 1rem; border-bottom: 1px solid #F8F8F8; font-size: 0.92rem; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAFA; }
+
+  .nivel-badge {
+    display: inline-block; padding: 0.25rem 0.75rem; border-radius: 50px;
+    font-size: 0.8rem; font-weight: 500; background: var(--purple-pale); color: var(--purple);
+  }
+  .pontos-bar { display: flex; align-items: center; gap: 0.75rem; }
+  .bar-bg { flex: 1; height: 6px; background: #F0F0F0; border-radius: 50px; max-width: 80px; }
+  .bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--purple), var(--purple-light)); }
+
+  .loading { text-align: center; padding: 3rem; color: var(--gray); }
+  .vazio { text-align: center; padding: 3rem; color: var(--gray); }
+  .vazio-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">Speak<span>Up</span></div>
+  <p class="sidebar-sub">Área da Secretaria</p>
+  <a class="sidebar-item ativo" href="#">📋 Candidatos</a>
+  <div class="sidebar-bottom">
+    <button class="btn-logout" onclick="fazerLogout()">🚪 Sair</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="page-header">
+    <h1>Painel de Candidatos</h1>
+    <p id="bem-vindo">Bem-vinda! Carregando dados...</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card destaque">
+      <div class="stat-label">Total de candidatos</div>
+      <div class="stat-value" id="stat-total">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Nível mais comum</div>
+      <div class="stat-value" id="stat-nivel" style="font-size:1.1rem; margin-top: 0.5rem;">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Média de pontos</div>
+      <div class="stat-value" id="stat-media">—</div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h2>Resultados do Nivelamento</h2>
+      <input type="text" class="search-input" placeholder="🔍 Buscar candidato..." oninput="filtrarTabela(this.value)">
+    </div>
+
+    <div id="tabela-container">
+      <div class="loading">Carregando candidatos...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://newxlxnehddlogeyyhjf.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ld3hseG5laGRkbG9nZXl5aGpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4ODYwNTUsImV4cCI6MjA5NTQ2MjA1NX0.blrBofr-kO8jMRpyYbKLsj_z2deTgzYeU6Rx-z1VzM0';
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let todosCandidatos = [];
+
+  // Verifica autenticação
+  db.auth.getSession().then(async ({ data }) => {
+    if (!data.session) {
+      window.location.href = 'login.html';
+      return;
+    }
+    document.getElementById('bem-vindo').textContent = `Bem-vinda, ${data.session.user.email}`;
+    await carregarCandidatos();
+  });
+
+  async function carregarCandidatos() {
+    const { data, error } = await db
+      .from('candidatos')
+      .select('*')
+      .order('criado_em', { ascending: false });
+
+    if (error) {
+      document.getElementById('tabela-container').innerHTML = '<div class="vazio"><div class="vazio-icon">⚠️</div><p>Erro ao carregar dados.</p></div>';
+      return;
+    }
+
+    todosCandidatos = data || [];
+    atualizarStats(todosCandidatos);
+    renderTabela(todosCandidatos);
+  }
+
+  function atualizarStats(candidatos) {
+    document.getElementById('stat-total').textContent = candidatos.length;
+
+    if (candidatos.length === 0) return;
+
+    const media = Math.round(candidatos.reduce((s, c) => s + c.pontuacao, 0) / candidatos.length);
+    document.getElementById('stat-media').textContent = media + ' pts';
+
+    const contagem = {};
+    candidatos.forEach(c => { contagem[c.nivel] = (contagem[c.nivel] || 0) + 1; });
+    const maisComum = Object.entries(contagem).sort((a, b) => b[1] - a[1])[0];
+    if (maisComum) {
+      const nomeNivel = maisComum[0].split('—')[0].trim();
+      document.getElementById('stat-nivel').textContent = nomeNivel;
+    }
+  }
+
+  function renderTabela(candidatos) {
+    const container = document.getElementById('tabela-container');
+
+    if (candidatos.length === 0) {
+      container.innerHTML = '<div class="vazio"><div class="vazio-icon">📭</div><p>Nenhum candidato encontrado.</p></div>';
+      return;
+    }
+
+    const linhas = candidatos.map(c => {
+      const data = new Date(c.criado_em).toLocaleDateString('pt-BR');
+      const pct = c.pontuacao;
+      return `
+        <tr>
+          <td><strong>${c.nome}</strong></td>
+          <td>${c.email}</td>
+          <td>${c.telefone || '—'}</td>
+          <td><span class="nivel-badge">${c.nivel}</span></td>
+          <td>
+            <div class="pontos-bar">
+              <span>${c.pontuacao}</span>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          </td>
+          <td style="color: var(--gray); font-size: 0.85rem;">${data}</td>
+        </tr>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Telefone</th>
+            <th>Nível</th>
+            <th>Pontuação</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>${linhas}</tbody>
+      </table>
+    `;
+  }
+
+  function filtrarTabela(termo) {
+    const filtrado = todosCandidatos.filter(c =>
+      c.nome.toLowerCase().includes(termo.toLowerCase()) ||
+      c.email.toLowerCase().includes(termo.toLowerCase()) ||
+      c.nivel.toLowerCase().includes(termo.toLowerCase())
+    );
+    renderTabela(filtrado);
+  }
+
+  async function fazerLogout() {
+    await db.auth.signOut();
+    window.location.href = 'login.html';
+  }
+</script>
+</body>
+</html>

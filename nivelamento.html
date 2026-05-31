@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teste de Nivelamento — Speak Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --purple: #6C3FC5; --purple-dark: #4A2A8A; --purple-light: #9B6FE8;
+    --purple-pale: #F3EEFF; --white: #FFFFFF; --gray: #6B7280; --dark: #1A0A2E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--purple-pale); min-height: 100vh; }
+
+  header {
+    background: white; padding: 1.2rem 6%;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #eee;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--purple); }
+  .logo span { color: var(--purple-light); }
+  header a { color: var(--gray); text-decoration: none; font-size: 0.9rem; }
+
+  .container { max-width: 680px; margin: 0 auto; padding: 3rem 1.5rem; }
+
+  .card {
+    background: white; border-radius: 24px; padding: 2.5rem;
+    box-shadow: 0 4px 30px rgba(108,63,197,0.08);
+  }
+  .card-header { margin-bottom: 2rem; }
+  .card-tag { color: var(--purple); font-size: 0.8rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
+  .card-header h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-top: 0.5rem; }
+  .card-header p { color: var(--gray); margin-top: 0.5rem; font-size: 0.95rem; }
+
+  .form-group { margin-bottom: 1.5rem; }
+  label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--dark); }
+  input {
+    width: 100%; padding: 0.85rem 1rem; border: 1.5px solid #E5E7EB;
+    border-radius: 12px; font-size: 1rem; font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s; outline: none;
+  }
+  input:focus { border-color: var(--purple); }
+
+  .btn {
+    width: 100%; padding: 1rem; background: var(--purple); color: white;
+    border: none; border-radius: 12px; font-size: 1rem; font-weight: 500;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s;
+  }
+  .btn:hover { background: var(--purple-dark); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .progress-bar { background: #E5E7EB; border-radius: 50px; height: 6px; margin-bottom: 2rem; }
+  .progress-fill {
+    background: linear-gradient(90deg, var(--purple), var(--purple-light));
+    height: 100%; border-radius: 50px; transition: width 0.4s ease;
+  }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray); margin-bottom: 0.5rem; }
+
+  .idioma-tag {
+    display: inline-block; padding: 0.3rem 0.9rem; border-radius: 50px;
+    font-size: 0.82rem; font-weight: 500; margin-bottom: 1rem;
+  }
+  .idioma-es { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
+  .idioma-en { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+
+  .questao { display: none; }
+  .questao.ativa { display: block; }
+  .questao h2 { font-family: 'Playfair Display', serif; font-size: 1.35rem; margin-bottom: 1.5rem; line-height: 1.4; }
+  .opcoes { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+  .opcao {
+    padding: 1rem 1.2rem; border: 1.5px solid #E5E7EB; border-radius: 12px;
+    cursor: pointer; transition: all 0.2s; font-size: 0.95rem; color: var(--dark); background: white;
+  }
+  .opcao:hover { border-color: var(--purple); background: var(--purple-pale); }
+  .opcao.selecionada { border-color: var(--purple); background: var(--purple-pale); color: var(--purple); font-weight: 500; }
+
+  .nav-questao { display: flex; gap: 1rem; }
+  .btn-outline {
+    flex: 1; padding: 0.85rem; background: transparent; color: var(--purple);
+    border: 1.5px solid var(--purple); border-radius: 12px; font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--purple-pale); }
+  .btn-next { flex: 2; }
+
+  #tela-resultado { display: none; text-align: center; }
+  .resultado-icon { font-size: 4rem; margin-bottom: 1rem; }
+  #tela-resultado h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 0.5rem; }
+  #tela-resultado p { color: var(--gray); margin-bottom: 0.5rem; }
+  .nivel-badge {
+    display: inline-block; background: var(--purple); color: white;
+    padding: 0.6rem 1.5rem; border-radius: 50px; font-size: 1rem;
+    font-weight: 500; margin: 1rem 0 0.5rem;
+  }
+  .pontuacao { font-size: 1.5rem; font-weight: 500; color: var(--purple); margin-bottom: 0.5rem; }
+
+  .resultado-split {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;
+  }
+  .resultado-card {
+    border-radius: 14px; padding: 1rem;
+  }
+  .resultado-card.es { background: #FFF7ED; border: 1px solid #FED7AA; }
+  .resultado-card.en { background: #EFF6FF; border: 1px solid #BFDBFE; }
+  .resultado-card .flag { font-size: 1.5rem; }
+  .resultado-card .pts { font-size: 1.4rem; font-weight: 600; margin: 0.25rem 0; }
+  .resultado-card.es .pts { color: #C2410C; }
+  .resultado-card.en .pts { color: #1D4ED8; }
+  .resultado-card .label { font-size: 0.8rem; color: var(--gray); }
+
+  .btn-voltar {
+    display: inline-block; margin-top: 1rem; padding: 0.85rem 2rem;
+    background: var(--purple); color: white; border-radius: 50px;
+    text-decoration: none; font-weight: 500; transition: background 0.2s;
+  }
+  .btn-voltar:hover { background: var(--purple-dark); }
+
+  .msg { padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.9rem; margin-top: 1rem; display: none; }
+  .msg.erro { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; display: block; }
+
+  #tela-dados { display: block; }
+  #tela-teste { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Speak<span>Up</span></div>
+  <a href="index.html">← Voltar ao site</a>
+</header>
+
+<div class="container">
+  <div class="card">
+
+    <!-- TELA 1: DADOS -->
+    <div id="tela-dados">
+      <div class="card-header">
+        <div class="card-tag">Passo 1 de 2</div>
+        <h1>Seus dados</h1>
+        <p>Preencha antes de começar. O teste tem 5 questões em Espanhol e 5 em Inglês.</p>
+      </div>
+      <div class="form-group">
+        <label for="nome">Nome completo *</label>
+        <input type="text" id="nome" placeholder="Ex: João Silva" required>
+      </div>
+      <div class="form-group">
+        <label for="email">E-mail *</label>
+        <input type="email" id="email" placeholder="joao@email.com" required>
+      </div>
+      <div class="form-group">
+        <label for="telefone">Telefone / WhatsApp</label>
+        <input type="tel" id="telefone" placeholder="(48) 99999-9999">
+      </div>
+      <div class="msg" id="msg-dados"></div>
+      <button class="btn" onclick="iniciarTeste()">Começar teste →</button>
+    </div>
+
+    <!-- TELA 2: TESTE -->
+    <div id="tela-teste">
+      <div class="card-header">
+        <div class="card-tag">Passo 2 de 2 — Teste de Nivelamento</div>
+        <h1>Responda com calma</h1>
+      </div>
+      <div class="progress-label">
+        <span id="label-questao">Questão 1 de 10</span>
+        <span id="label-pontos">0 pontos</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:10%"></div>
+      </div>
+
+      <div id="questoes-container"></div>
+
+      <div class="nav-questao">
+        <button class="btn-outline" onclick="questaoAnterior()" id="btn-anterior" style="display:none">← Anterior</button>
+        <button class="btn btn-next" id="btn-proximo" onclick="proximaQuestao()">Próxima →</button>
+      </div>
+    </div>
+
+    <!-- TELA 3: RESULTADO -->
+    <div id="tela-resultado">
+      <div class="resultado-icon">🎉</div>
+      <h2>Teste concluído!</h2>
+      <p>Seu resultado foi salvo. A secretaria entrará em contato em breve.</p>
+      <div class="pontuacao" id="resultado-pontos"></div>
+      <div class="resultado-split">
+        <div class="resultado-card es">
+          <div class="flag">🇪🇸</div>
+          <div class="pts" id="pts-es">0/50</div>
+          <div class="label">Espanhol</div>
+        </div>
+        <div class="resultado-card en">
+          <div class="flag">🇺🇸</div>
+          <div class="pts" id="pts-en">0/50</div>
+          <div class="label">Inglês</div>
+        </div>
+      </div>
+      <div class="nivel-badge" id="resultado-nivel"></div>
+      <br>
+      <a href="index.html" class="btn-voltar">Voltar ao site</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://newxlxnehddlogeyyhjf.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ld3hseG5laGRkbG9nZXl5aGpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4ODYwNTUsImV4cCI6MjA5NTQ2MjA1NX0.blrBofr-kO8jMRpyYbKLsj_z2deTgzYeU6Rx-z1VzM0';
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const questoes = [
+    // ---- ESPANHOL (5 questões) ----
+    {
+      idioma: "es",
+      pergunta: "¿Cuál es la forma correcta del verbo? 'Ayer yo ___ al supermercado.'",
+      opcoes: ["voy", "fui", "iré", "iba"],
+      correta: 1, pontos: 10
+    },
+    {
+      idioma: "es",
+      pergunta: "Elige la oración correcta:",
+      opcoes: ["Ella tiene veinte años.", "Ella tiene veinte año.", "Ella tiene viente años.", "Ella tiene veinte añas."],
+      correta: 0, pontos: 10
+    },
+    {
+      idioma: "es",
+      pergunta: "'Nosotros ___ estudiando español desde hace dos años.' Complete correctamente:",
+      opcoes: ["estamos", "somos", "tenemos", "hacemos"],
+      correta: 0, pontos: 10
+    },
+    {
+      idioma: "es",
+      pergunta: "¿Cuál es el uso correcto de 'por' y 'para'?",
+      opcoes: ["Este regalo es por ti.", "Este regalo es para ti.", "Este regalo está para ti.", "Este regalo está por ti."],
+      correta: 1, pontos: 10
+    },
+    {
+      idioma: "es",
+      pergunta: "Si yo ___ más tiempo, aprendería otro idioma.",
+      opcoes: ["tengo", "tuve", "tuviera", "tendré"],
+      correta: 2, pontos: 10
+    },
+    // ---- INGLÊS (5 questões) ----
+    {
+      idioma: "en",
+      pergunta: "She ___ to school every day.",
+      opcoes: ["go", "goes", "going", "gone"],
+      correta: 1, pontos: 10
+    },
+    {
+      idioma: "en",
+      pergunta: "Choose the correct sentence:",
+      opcoes: ["He don't like coffee.", "He doesn't like coffee.", "He not like coffee.", "He no like coffee."],
+      correta: 1, pontos: 10
+    },
+    {
+      idioma: "en",
+      pergunta: "They have lived here ___ 2010.",
+      opcoes: ["for", "since", "during", "while"],
+      correta: 1, pontos: 10
+    },
+    {
+      idioma: "en",
+      pergunta: "If I ___ rich, I would travel the world.",
+      opcoes: ["am", "was", "were", "be"],
+      correta: 2, pontos: 10
+    },
+    {
+      idioma: "en",
+      pergunta: "The report ___ by the manager yesterday.",
+      opcoes: ["wrote", "was written", "has written", "is writing"],
+      correta: 1, pontos: 10
+    },
+  ];
+
+  let atual = 0;
+  let respostas = [];
+  let dadosCandidato = {};
+
+  function iniciarTeste() {
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const telefone = document.getElementById('telefone').value.trim();
+    const msg = document.getElementById('msg-dados');
+
+    if (!nome || !email) {
+      msg.textContent = 'Por favor, preencha nome e e-mail.';
+      msg.className = 'msg erro';
+      return;
+    }
+    if (!email.includes('@')) {
+      msg.textContent = 'Por favor, insira um e-mail válido.';
+      msg.className = 'msg erro';
+      return;
+    }
+
+    dadosCandidato = { nome, email, telefone };
+    msg.className = 'msg';
+    document.getElementById('tela-dados').style.display = 'none';
+    document.getElementById('tela-teste').style.display = 'block';
+    renderQuestoes();
+  }
+
+  function renderQuestoes() {
+    const container = document.getElementById('questoes-container');
+    container.innerHTML = '';
+    questoes.forEach((q, i) => {
+      const tagClass = q.idioma === 'es' ? 'idioma-es' : 'idioma-en';
+      const tagLabel = q.idioma === 'es' ? '🇪🇸 Espanhol' : '🇺🇸 Inglês';
+      const div = document.createElement('div');
+      div.className = 'questao' + (i === 0 ? ' ativa' : '');
+      div.id = 'q' + i;
+      div.innerHTML = `
+        <div class="idioma-tag ${tagClass}">${tagLabel}</div>
+        <h2>${i + 1}. ${q.pergunta}</h2>
+        <div class="opcoes">
+          ${q.opcoes.map((op, j) => `
+            <div class="opcao" onclick="selecionarOpcao(${i}, ${j})" id="op-${i}-${j}">${op}</div>
+          `).join('')}
+        </div>
+      `;
+      container.appendChild(div);
+    });
+    atualizarUI();
+  }
+
+  function selecionarOpcao(questaoIdx, opcaoIdx) {
+    respostas[questaoIdx] = opcaoIdx;
+    document.querySelectorAll(`#q${questaoIdx} .opcao`).forEach(el => el.classList.remove('selecionada'));
+    document.getElementById(`op-${questaoIdx}-${opcaoIdx}`).classList.add('selecionada');
+  }
+
+  function proximaQuestao() {
+    if (respostas[atual] === undefined) {
+      alert('Por favor, selecione uma resposta.');
+      return;
+    }
+    if (atual < questoes.length - 1) {
+      document.getElementById('q' + atual).classList.remove('ativa');
+      atual++;
+      document.getElementById('q' + atual).classList.add('ativa');
+      atualizarUI();
+    } else {
+      finalizarTeste();
+    }
+  }
+
+  function questaoAnterior() {
+    if (atual > 0) {
+      document.getElementById('q' + atual).classList.remove('ativa');
+      atual--;
+      document.getElementById('q' + atual).classList.add('ativa');
+      atualizarUI();
+    }
+  }
+
+  function atualizarUI() {
+    const total = questoes.length;
+    document.getElementById('label-questao').textContent = `Questão ${atual + 1} de ${total}`;
+    document.getElementById('progress-fill').style.width = `${((atual + 1) / total) * 100}%`;
+    document.getElementById('btn-anterior').style.display = atual > 0 ? 'block' : 'none';
+    document.getElementById('btn-proximo').textContent = atual === total - 1 ? 'Finalizar teste ✓' : 'Próxima →';
+
+    let pts = 0;
+    respostas.forEach((r, i) => { if (r === questoes[i].correta) pts += questoes[i].pontos; });
+    document.getElementById('label-pontos').textContent = `${pts} pontos`;
+  }
+
+  function calcularNivel(pontos) {
+    if (pontos <= 20) return 'Básico';
+    if (pontos <= 40) return 'Elementar';
+    if (pontos <= 60) return 'Intermediário';
+    if (pontos <= 80) return 'Intermediário Avançado';
+    return 'Avançado';
+  }
+
+  async function finalizarTeste() {
+    let ptsEs = 0, ptsEn = 0;
+    respostas.forEach((r, i) => {
+      if (r === questoes[i].correta) {
+        if (questoes[i].idioma === 'es') ptsEs += questoes[i].pontos;
+        else ptsEn += questoes[i].pontos;
+      }
+    });
+    const total = ptsEs + ptsEn;
+    const nivel = calcularNivel(total);
+
+    document.getElementById('btn-proximo').textContent = 'Salvando...';
+    document.getElementById('btn-proximo').disabled = true;
+
+    const { error } = await db.from('candidatos').insert([{
+      nome: dadosCandidato.nome,
+      email: dadosCandidato.email,
+      telefone: dadosCandidato.telefone || null,
+      nivel: nivel,
+      pontuacao: total
+    }]);
+
+    if (error) {
+      alert('Erro ao salvar resultado. Por favor, tente novamente.');
+      document.getElementById('btn-proximo').textContent = 'Finalizar teste ✓';
+      document.getElementById('btn-proximo').disabled = false;
+      return;
+    }
+
+    document.getElementById('tela-teste').style.display = 'none';
+    document.getElementById('tela-resultado').style.display = 'block';
+    document.getElementById('resultado-pontos').textContent = `${total} / 100 pontos`;
+    document.getElementById('resultado-nivel').textContent = `Nível: ${nivel}`;
+    document.getElementById('pts-es').textContent = `${ptsEs}/50`;
+    document.getElementById('pts-en').textContent = `${ptsEn}/50`;
+  }
+</script>
+</body>
+</html>
