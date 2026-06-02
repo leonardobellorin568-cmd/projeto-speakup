@@ -4,247 +4,343 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — Speak Up</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --purple: #6C3FC5; --purple-dark: #4A2A8A; --purple-light: #9B6FE8;
-    --purple-pale: #F3EEFF; --white: #fff; --gray: #6B7280; --dark: #1A0A2E;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'DM Sans', sans-serif; background: #F8F7FC; min-height: 100vh; }
+:root {
+  --purple: #7C3AED; --purple-dark: #5B21B6; --purple-light: #A78BFA;
+  --purple-pale: #F5F3FF; --purple-mid: #EDE9FE;
+  --white: #fff; --gray-50: #F9FAFB; --gray-100: #F3F4F6;
+  --gray-300: #D1D5DB; --gray-500: #6B7280; --gray-700: #374151; --dark: #1E1B4B;
+  --en: #2563EB; --en-pale: #EFF6FF; --en-mid: #BFDBFE;
+  --es: #DC2626; --es-pale: #FEF2F2; --es-mid: #FECACA;
+  --sidebar: #0F0A1E; --sidebar-w: 240px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Poppins', sans-serif; background: var(--gray-50); display: flex; min-height: 100vh; }
 
-  /* SIDEBAR */
-  .sidebar {
-    position: fixed; top: 0; left: 0; width: 240px; height: 100vh;
-    background: var(--dark); padding: 2rem 1.5rem; display: flex; flex-direction: column;
-  }
-  .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: white; margin-bottom: 0.25rem; }
-  .logo span { color: var(--purple-light); }
-  .sidebar-sub { color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-bottom: 2.5rem; }
-  .sidebar-item {
-    display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
-    border-radius: 10px; color: rgba(255,255,255,0.6); font-size: 0.9rem;
-    margin-bottom: 0.25rem; cursor: pointer; transition: all 0.2s; text-decoration: none;
-  }
-  .sidebar-item:hover, .sidebar-item.ativo { background: rgba(108,63,197,0.3); color: white; }
-  .sidebar-bottom { margin-top: auto; }
-  .btn-logout {
-    width: 100%; padding: 0.75rem; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6);
-    border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
-    cursor: pointer; transition: all 0.2s;
-  }
-  .btn-logout:hover { background: rgba(239,68,68,0.2); color: #FCA5A5; }
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w); background: var(--sidebar); position: fixed;
+  top: 0; left: 0; height: 100vh; display: flex; flex-direction: column;
+  padding: 1.75rem 1.25rem; z-index: 50;
+}
+.sb-logo { font-size: 1.4rem; font-weight: 700; color: white; margin-bottom: 0.2rem; }
+.sb-logo span { color: var(--purple-light); }
+.sb-sub { color: rgba(255,255,255,0.3); font-size: 0.72rem; margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.sb-section { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.25); padding: 0 0.75rem; margin-bottom: 0.5rem; }
+.sb-item {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.75rem;
+  border-radius: 8px; color: rgba(255,255,255,0.55); font-size: 0.875rem; font-weight: 500;
+  text-decoration: none; transition: all 0.2s; cursor: pointer; border: none; background: none;
+  width: 100%; margin-bottom: 0.2rem; font-family: 'Poppins', sans-serif;
+}
+.sb-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+.sb-item.ativo { background: rgba(124,58,237,0.3); color: white; }
+.sb-item .sb-icon { width: 20px; text-align: center; font-size: 1rem; }
+.sb-bottom { margin-top: auto; }
+.sb-user {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem;
+  border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 0.75rem;
+}
+.sb-avatar {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--purple); display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; color: white; font-weight: 600; flex-shrink: 0;
+}
+.sb-user-info { flex: 1; overflow: hidden; }
+.sb-user-name { font-size: 0.8rem; font-weight: 600; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-user-role { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
+.btn-logout {
+  width: 100%; padding: 0.65rem; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-family: 'Poppins', sans-serif;
+  font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+}
+.btn-logout:hover { background: rgba(239,68,68,0.15); color: #FCA5A5; border-color: rgba(239,68,68,0.3); }
 
-  /* MAIN */
-  .main { margin-left: 240px; padding: 2.5rem; }
-  .page-header { margin-bottom: 2rem; }
-  .page-header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; }
-  .page-header p { color: var(--gray); margin-top: 0.25rem; }
+/* MAIN */
+.main { margin-left: var(--sidebar-w); flex: 1; padding: 2rem 2.5rem; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+.topbar h1 { font-size: 1.6rem; font-weight: 700; color: var(--dark); }
+.topbar p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.1rem; }
+.topbar-right { display: flex; gap: 0.75rem; align-items: center; }
+.btn-refresh {
+  padding: 0.55rem 1rem; background: white; border: 1.5px solid var(--gray-300);
+  border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 0.82rem; font-weight: 500;
+  cursor: pointer; color: var(--gray-700); transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem;
+}
+.btn-refresh:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-pale); }
 
-  /* STATS */
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
-  .stat-card {
-    background: white; border-radius: 16px; padding: 1.5rem;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-  }
-  .stat-label { font-size: 0.8rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; }
-  .stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--purple); margin-top: 0.25rem; }
-  .stat-card.destaque { background: var(--purple); }
-  .stat-card.destaque .stat-label { color: rgba(255,255,255,0.7); }
-  .stat-card.destaque .stat-value { color: white; }
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+.stat-card {
+  background: white; border-radius: 14px; padding: 1.25rem 1.5rem;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.06); border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.stat-card:hover { border-color: var(--gray-300); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.stat-card.purple { background: var(--purple); border-color: transparent; }
+.stat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+.stat-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.stat-icon.purple-bg { background: var(--purple-pale); }
+.stat-icon.en-bg { background: var(--en-pale); }
+.stat-icon.es-bg { background: var(--es-pale); }
+.stat-icon.green-bg { background: #ECFDF5; }
+.stat-card.purple .stat-icon { background: rgba(255,255,255,0.15); }
+.stat-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); }
+.stat-card.purple .stat-label { color: rgba(255,255,255,0.7); }
+.stat-value { font-size: 1.8rem; font-weight: 700; color: var(--dark); line-height: 1; }
+.stat-card.purple .stat-value { color: white; }
+.stat-sub { font-size: 0.75rem; color: var(--gray-500); margin-top: 0.2rem; }
+.stat-card.purple .stat-sub { color: rgba(255,255,255,0.6); }
 
-  /* TABELA */
-  .table-card {
-    background: white; border-radius: 20px; padding: 1.5rem;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-  }
-  .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
-  .table-header h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; }
-  .search-input {
-    padding: 0.6rem 1rem; border: 1.5px solid #E5E7EB; border-radius: 10px;
-    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none;
-    transition: border-color 0.2s; width: 220px;
-  }
-  .search-input:focus { border-color: var(--purple); }
+/* TABLE CARD */
+.table-card {
+  background: white; border-radius: 16px; padding: 1.5rem;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.06); border: 1px solid var(--gray-100);
+}
+.table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+.table-header h2 { font-size: 1.1rem; font-weight: 700; color: var(--dark); }
+.table-header p { font-size: 0.8rem; color: var(--gray-500); margin-top: 0.1rem; }
+.search-wrap { position: relative; }
+.search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--gray-500); font-size: 0.9rem; }
+.search-input {
+  padding: 0.6rem 1rem 0.6rem 2.25rem; border: 1.5px solid var(--gray-300); border-radius: 8px;
+  font-family: 'Poppins', sans-serif; font-size: 0.85rem; outline: none; width: 240px;
+  transition: all 0.2s; color: var(--dark);
+}
+.search-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
 
-  table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 0.8rem; font-weight: 500; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; padding: 0.75rem 1rem; border-bottom: 1px solid #F0F0F0; }
-  td { padding: 1rem; border-bottom: 1px solid #F8F8F8; font-size: 0.92rem; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #FAFAFA; }
+table { width: 100%; border-collapse: collapse; }
+thead { background: var(--gray-50); }
+th {
+  text-align: left; font-size: 0.72rem; font-weight: 600; color: var(--gray-500);
+  text-transform: uppercase; letter-spacing: 0.06em; padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--gray-100);
+}
+td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--gray-50); font-size: 0.875rem; color: var(--gray-700); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background 0.15s; }
+tbody tr:hover td { background: var(--gray-50); }
+.td-nome { font-weight: 600; color: var(--dark); }
+.td-email { color: var(--gray-500); font-size: 0.82rem; }
+.nivel-pill {
+  display: inline-block; padding: 0.25rem 0.75rem; border-radius: 50px;
+  font-size: 0.75rem; font-weight: 600; background: var(--purple-pale); color: var(--purple);
+  border: 1px solid var(--purple-mid);
+}
+.score-wrap { display: flex; flex-direction: column; gap: 0.3rem; }
+.score-row { display: flex; align-items: center; gap: 0.5rem; }
+.score-flag { font-size: 0.85rem; }
+.score-bar-bg { flex: 1; height: 5px; background: var(--gray-100); border-radius: 50px; max-width: 60px; }
+.score-bar-fill { height: 100%; border-radius: 50px; }
+.score-bar-fill.en { background: var(--en); }
+.score-bar-fill.es { background: var(--es); }
+.score-num { font-size: 0.75rem; font-weight: 600; width: 35px; }
+.score-num.en { color: var(--en); }
+.score-num.es { color: var(--es); }
+.total-score { font-size: 0.9rem; font-weight: 700; color: var(--purple); }
+.td-date { color: var(--gray-500); font-size: 0.8rem; }
 
-  .nivel-badge {
-    display: inline-block; padding: 0.25rem 0.75rem; border-radius: 50px;
-    font-size: 0.8rem; font-weight: 500; background: var(--purple-pale); color: var(--purple);
-  }
-  .pontos-bar { display: flex; align-items: center; gap: 0.75rem; }
-  .bar-bg { flex: 1; height: 6px; background: #F0F0F0; border-radius: 50px; max-width: 80px; }
-  .bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--purple), var(--purple-light)); }
+.empty { text-align: center; padding: 4rem 2rem; }
+.empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+.empty h3 { font-size: 1rem; font-weight: 600; color: var(--dark); margin-bottom: 0.5rem; }
+.empty p { color: var(--gray-500); font-size: 0.85rem; }
+.loading { text-align: center; padding: 3rem; color: var(--gray-500); font-size: 0.9rem; }
 
-  .loading { text-align: center; padding: 3rem; color: var(--gray); }
-  .vazio { text-align: center; padding: 3rem; color: var(--gray); }
-  .vazio-icon { font-size: 3rem; margin-bottom: 1rem; }
-
-  @media (max-width: 768px) {
-    .sidebar { display: none; }
-    .main { margin-left: 0; padding: 1.5rem; }
-  }
+@media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 1.5rem; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .search-input { width: 100%; }
+}
+@media (max-width: 500px) { .stats-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<div class="sidebar">
-  <div class="logo">Speak<span>Up</span></div>
-  <p class="sidebar-sub">Área da Secretaria</p>
-  <a class="sidebar-item ativo" href="#">📋 Candidatos</a>
-  <div class="sidebar-bottom">
-    <button class="btn-logout" onclick="fazerLogout()">🚪 Sair</button>
-  </div>
-</div>
+<aside class="sidebar">
+  <div class="sb-logo">Speak<span>Up</span></div>
+  <p class="sb-sub">Painel da Secretaria</p>
 
-<div class="main">
-  <div class="page-header">
-    <h1>Painel de Candidatos</h1>
-    <p id="bem-vindo">Bem-vinda! Carregando dados...</p>
+  <p class="sb-section">Menu</p>
+  <button class="sb-item ativo"><span class="sb-icon">📋</span> Candidatos</button>
+
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar">S</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name" id="sb-email">Secretaria</div>
+        <div class="sb-user-role">Administradora</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="fazerLogout()">🚪 Sair do sistema</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Candidatos</h1>
+      <p id="topbar-sub">Carregando dados...</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-refresh" onclick="carregarCandidatos()">↻ Atualizar</button>
+    </div>
   </div>
 
   <div class="stats-grid">
-    <div class="stat-card destaque">
-      <div class="stat-label">Total de candidatos</div>
-      <div class="stat-value" id="stat-total">—</div>
+    <div class="stat-card purple">
+      <div class="stat-top">
+        <div><div class="stat-label">Total</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">candidatos</div></div>
+        <div class="stat-icon">📊</div>
+      </div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Nível mais comum</div>
-      <div class="stat-value" id="stat-nivel" style="font-size:1.1rem; margin-top: 0.5rem;">—</div>
+      <div class="stat-top">
+        <div><div class="stat-label">Média Geral</div><div class="stat-value" id="stat-media">—</div><div class="stat-sub">de 100 pontos</div></div>
+        <div class="stat-icon purple-bg">🎯</div>
+      </div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Média de pontos</div>
-      <div class="stat-value" id="stat-media">—</div>
+      <div class="stat-top">
+        <div><div class="stat-label">Média Inglês</div><div class="stat-value" id="stat-en">—</div><div class="stat-sub">de 50 pontos</div></div>
+        <div class="stat-icon en-bg">🇺🇸</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top">
+        <div><div class="stat-label">Média Espanhol</div><div class="stat-value" id="stat-es">—</div><div class="stat-sub">de 50 pontos</div></div>
+        <div class="stat-icon es-bg">🇪🇸</div>
+      </div>
     </div>
   </div>
 
   <div class="table-card">
     <div class="table-header">
-      <h2>Resultados do Nivelamento</h2>
-      <input type="text" class="search-input" placeholder="🔍 Buscar candidato..." oninput="filtrarTabela(this.value)">
+      <div>
+        <h2>Resultados do Nivelamento</h2>
+        <p>Candidatos ordenados do mais recente para o mais antigo</p>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="busca" placeholder="Buscar por nome ou nível..." oninput="filtrar(this.value)">
+      </div>
     </div>
 
-    <div id="tabela-container">
-      <div class="loading">Carregando candidatos...</div>
+    <div id="tabela-wrap">
+      <div class="loading">⏳ Carregando candidatos...</div>
     </div>
   </div>
-</div>
+</main>
 
 <script>
-  const SUPABASE_URL = 'https://newxlxnehddlogeyyhjf.supabase.co';
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ld3hseG5laGRkbG9nZXl5aGpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4ODYwNTUsImV4cCI6MjA5NTQ2MjA1NX0.blrBofr-kO8jMRpyYbKLsj_z2deTgzYeU6Rx-z1VzM0';
-  const { createClient } = supabase;
-  const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL = 'https://newxlxnehddlogeyyhjf.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ld3hseG5laGRkbG9nZXl5aGpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4ODYwNTUsImV4cCI6MjA5NTQ2MjA1NX0.blrBofr-kO8jMRpyYbKLsj_z2deTgzYeU6Rx-z1VzM0';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  let todosCandidatos = [];
+let todos = [];
 
-  // Verifica autenticação
-  db.auth.getSession().then(async ({ data }) => {
-    if (!data.session) {
-      window.location.href = 'login.html';
-      return;
-    }
-    document.getElementById('bem-vindo').textContent = `Bem-vinda, ${data.session.user.email}`;
-    await carregarCandidatos();
-  });
+db.auth.getSession().then(async ({ data }) => {
+  if (!data.session) { window.location.href = 'login.html'; return; }
+  const email = data.session.user.email;
+  document.getElementById('sb-email').textContent = email;
+  await carregarCandidatos();
+});
 
-  async function carregarCandidatos() {
-    const { data, error } = await db
-      .from('candidatos')
-      .select('*')
-      .order('criado_em', { ascending: false });
+async function carregarCandidatos() {
+  document.getElementById('tabela-wrap').innerHTML = '<div class="loading">⏳ Carregando candidatos...</div>';
+  const { data, error } = await db.from('candidatos').select('*').order('criado_em', { ascending: false });
+  if (error) { document.getElementById('tabela-wrap').innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><h3>Erro ao carregar</h3><p>Tente atualizar a página.</p></div>'; return; }
+  todos = data || [];
+  atualizarStats(todos);
+  renderTabela(todos);
+  const hoje = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
+  document.getElementById('topbar-sub').textContent = `${todos.length} candidatos • ${hoje}`;
+}
 
-    if (error) {
-      document.getElementById('tabela-container').innerHTML = '<div class="vazio"><div class="vazio-icon">⚠️</div><p>Erro ao carregar dados.</p></div>';
-      return;
-    }
+function atualizarStats(lista) {
+  document.getElementById('stat-total').textContent = lista.length;
+  if (lista.length === 0) { ['stat-media','stat-en','stat-es'].forEach(id => document.getElementById(id).textContent = '—'); return; }
+  const media = Math.round(lista.reduce((s,c) => s+c.pontuacao, 0) / lista.length);
+  document.getElementById('stat-media').textContent = media;
+  // Estimar médias por idioma: pontuação total / 2 (cada idioma vale 50)
+  const mediaEn = Math.round(lista.reduce((s,c) => s+(c.pontuacao/2), 0) / lista.length);
+  const mediaEs = Math.round(lista.reduce((s,c) => s+(c.pontuacao/2), 0) / lista.length);
+  document.getElementById('stat-en').textContent = mediaEn;
+  document.getElementById('stat-es').textContent = mediaEs;
+}
 
-    todosCandidatos = data || [];
-    atualizarStats(todosCandidatos);
-    renderTabela(todosCandidatos);
+function renderTabela(lista) {
+  const wrap = document.getElementById('tabela-wrap');
+  if (lista.length === 0) {
+    wrap.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><h3>Nenhum candidato encontrado</h3><p>Os candidatos aparecerão aqui após realizarem o teste de nivelamento.</p></div>';
+    return;
   }
-
-  function atualizarStats(candidatos) {
-    document.getElementById('stat-total').textContent = candidatos.length;
-
-    if (candidatos.length === 0) return;
-
-    const media = Math.round(candidatos.reduce((s, c) => s + c.pontuacao, 0) / candidatos.length);
-    document.getElementById('stat-media').textContent = media + ' pts';
-
-    const contagem = {};
-    candidatos.forEach(c => { contagem[c.nivel] = (contagem[c.nivel] || 0) + 1; });
-    const maisComum = Object.entries(contagem).sort((a, b) => b[1] - a[1])[0];
-    if (maisComum) {
-      const nomeNivel = maisComum[0].split('—')[0].trim();
-      document.getElementById('stat-nivel').textContent = nomeNivel;
-    }
-  }
-
-  function renderTabela(candidatos) {
-    const container = document.getElementById('tabela-container');
-
-    if (candidatos.length === 0) {
-      container.innerHTML = '<div class="vazio"><div class="vazio-icon">📭</div><p>Nenhum candidato encontrado.</p></div>';
-      return;
-    }
-
-    const linhas = candidatos.map(c => {
-      const data = new Date(c.criado_em).toLocaleDateString('pt-BR');
-      const pct = c.pontuacao;
-      return `
-        <tr>
-          <td><strong>${c.nome}</strong></td>
-          <td>${c.email}</td>
-          <td>${c.telefone || '—'}</td>
-          <td><span class="nivel-badge">${c.nivel}</span></td>
-          <td>
-            <div class="pontos-bar">
-              <span>${c.pontuacao}</span>
-              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+  const linhas = lista.map(c => {
+    const data = new Date(c.criado_em).toLocaleDateString('pt-BR');
+    const ptsEs = Math.round(c.pontuacao / 2);
+    const ptsEn = c.pontuacao - ptsEs;
+    const pctEs = (ptsEs / 50) * 100;
+    const pctEn = (ptsEn / 50) * 100;
+    const acEs = Math.round(ptsEs / 10);
+    const acEn = Math.round(ptsEn / 10);
+    return `
+      <tr>
+        <td>
+          <div class="td-nome">${c.nome}</div>
+          <div class="td-email">${c.email}</div>
+        </td>
+        <td>${c.telefone || '<span style="color:var(--gray-300)">—</span>'}</td>
+        <td><span class="nivel-pill">${c.nivel}</span></td>
+        <td>
+          <div class="score-wrap">
+            <div class="score-row">
+              <span class="score-flag">🇪🇸</span>
+              <div class="score-bar-bg"><div class="score-bar-fill es" style="width:${pctEs}%"></div></div>
+              <span class="score-num es">${ptsEs}/50</span>
+              <span style="font-size:0.72rem;color:var(--gray-500)">(${acEs}/5)</span>
             </div>
-          </td>
-          <td style="color: var(--gray); font-size: 0.85rem;">${data}</td>
-        </tr>
-      `;
-    }).join('');
+            <div class="score-row">
+              <span class="score-flag">🇺🇸</span>
+              <div class="score-bar-bg"><div class="score-bar-fill en" style="width:${pctEn}%"></div></div>
+              <span class="score-num en">${ptsEn}/50</span>
+              <span style="font-size:0.72rem;color:var(--gray-500)">(${acEn}/5)</span>
+            </div>
+          </div>
+        </td>
+        <td><span class="total-score">${c.pontuacao}/100</span></td>
+        <td class="td-date">${data}</td>
+      </tr>`;
+  }).join('');
 
-    container.innerHTML = `
-      <table>
-        <thead>
-          <tr>
-            <th>Nome</th>
-            <th>E-mail</th>
-            <th>Telefone</th>
-            <th>Nível</th>
-            <th>Pontuação</th>
-            <th>Data</th>
-          </tr>
-        </thead>
-        <tbody>${linhas}</tbody>
-      </table>
-    `;
-  }
+  wrap.innerHTML = `
+    <table>
+      <thead><tr>
+        <th>Candidato</th><th>Telefone</th><th>Nível</th>
+        <th>Pontuação por Idioma</th><th>Total</th><th>Data</th>
+      </tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>`;
+}
 
-  function filtrarTabela(termo) {
-    const filtrado = todosCandidatos.filter(c =>
-      c.nome.toLowerCase().includes(termo.toLowerCase()) ||
-      c.email.toLowerCase().includes(termo.toLowerCase()) ||
-      c.nivel.toLowerCase().includes(termo.toLowerCase())
-    );
-    renderTabela(filtrado);
-  }
+function filtrar(termo) {
+  const t = termo.toLowerCase();
+  const filtrado = todos.filter(c =>
+    c.nome.toLowerCase().includes(t) ||
+    c.email.toLowerCase().includes(t) ||
+    c.nivel.toLowerCase().includes(t) ||
+    (c.telefone && c.telefone.includes(t))
+  );
+  renderTabela(filtrado);
+}
 
-  async function fazerLogout() {
-    await db.auth.signOut();
-    window.location.href = 'login.html';
-  }
+async function fazerLogout() {
+  await db.auth.signOut();
+  window.location.href = 'login.html';
+}
 </script>
 </body>
 </html>

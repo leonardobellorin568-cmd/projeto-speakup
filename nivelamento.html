@@ -4,124 +4,171 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Teste de Nivelamento — Speak Up</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --purple: #6C3FC5; --purple-dark: #4A2A8A; --purple-light: #9B6FE8;
-    --purple-pale: #F3EEFF; --white: #FFFFFF; --gray: #6B7280; --dark: #1A0A2E;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'DM Sans', sans-serif; background: var(--purple-pale); min-height: 100vh; }
+:root {
+  --purple: #7C3AED; --purple-dark: #5B21B6; --purple-light: #A78BFA;
+  --purple-pale: #F5F3FF; --purple-mid: #EDE9FE;
+  --white: #fff; --gray-100: #F3F4F6; --gray-300: #D1D5DB;
+  --gray-500: #6B7280; --gray-700: #374151; --dark: #1E1B4B;
+  --en: #2563EB; --en-pale: #EFF6FF; --en-mid: #BFDBFE;
+  --es: #DC2626; --es-pale: #FEF2F2; --es-mid: #FECACA;
+  --green: #059669; --green-pale: #ECFDF5;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Poppins', sans-serif; background: var(--gray-100); min-height: 100vh; }
 
-  header {
-    background: white; padding: 1.2rem 6%;
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid #eee;
-  }
-  .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--purple); }
-  .logo span { color: var(--purple-light); }
-  header a { color: var(--gray); text-decoration: none; font-size: 0.9rem; }
+header {
+  background: white; padding: 1rem 6%;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--gray-300);
+  box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+}
+.logo { font-size: 1.4rem; font-weight: 700; color: var(--purple); }
+.logo span { color: var(--purple-light); }
+header a { color: var(--gray-500); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color 0.2s; }
+header a:hover { color: var(--purple); }
 
-  .container { max-width: 680px; margin: 0 auto; padding: 3rem 1.5rem; }
+.container { max-width: 700px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
 
-  .card {
-    background: white; border-radius: 24px; padding: 2.5rem;
-    box-shadow: 0 4px 30px rgba(108,63,197,0.08);
-  }
-  .card-header { margin-bottom: 2rem; }
-  .card-tag { color: var(--purple); font-size: 0.8rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
-  .card-header h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-top: 0.5rem; }
-  .card-header p { color: var(--gray); margin-top: 0.5rem; font-size: 0.95rem; }
+/* CARD */
+.card {
+  background: white; border-radius: 20px; padding: 2.5rem;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+}
 
-  .form-group { margin-bottom: 1.5rem; }
-  label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--dark); }
-  input {
-    width: 100%; padding: 0.85rem 1rem; border: 1.5px solid #E5E7EB;
-    border-radius: 12px; font-size: 1rem; font-family: 'DM Sans', sans-serif;
-    transition: border-color 0.2s; outline: none;
-  }
-  input:focus { border-color: var(--purple); }
+/* DADOS */
+.card-tag { color: var(--purple); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; }
+.card h1 { font-size: 1.7rem; font-weight: 700; color: var(--dark); margin: 0.4rem 0 0.5rem; }
+.card-desc { color: var(--gray-500); font-size: 0.9rem; line-height: 1.6; margin-bottom: 2rem; }
 
-  .btn {
-    width: 100%; padding: 1rem; background: var(--purple); color: white;
-    border: none; border-radius: 12px; font-size: 1rem; font-weight: 500;
-    font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s;
-  }
-  .btn:hover { background: var(--purple-dark); }
-  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.idiomas-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 2rem; }
+.idioma-pill {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem;
+  border-radius: 10px; font-size: 0.85rem; font-weight: 500;
+}
+.idioma-pill.es { background: var(--es-pale); color: var(--es); border: 1px solid var(--es-mid); }
+.idioma-pill.en { background: var(--en-pale); color: var(--en); border: 1px solid var(--en-mid); }
+.idioma-pill .flag { font-size: 1.2rem; }
 
-  .progress-bar { background: #E5E7EB; border-radius: 50px; height: 6px; margin-bottom: 2rem; }
-  .progress-fill {
-    background: linear-gradient(90deg, var(--purple), var(--purple-light));
-    height: 100%; border-radius: 50px; transition: width 0.4s ease;
-  }
-  .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray); margin-bottom: 0.5rem; }
+.form-group { margin-bottom: 1.25rem; }
+label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--gray-700); }
+input {
+  width: 100%; padding: 0.8rem 1rem; border: 1.5px solid var(--gray-300);
+  border-radius: 10px; font-size: 0.95rem; font-family: 'Poppins', sans-serif;
+  transition: all 0.2s; outline: none; color: var(--dark);
+}
+input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+input::placeholder { color: var(--gray-300); }
 
-  .idioma-tag {
-    display: inline-block; padding: 0.3rem 0.9rem; border-radius: 50px;
-    font-size: 0.82rem; font-weight: 500; margin-bottom: 1rem;
-  }
-  .idioma-es { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
-  .idioma-en { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.btn {
+  width: 100%; padding: 0.9rem; background: var(--purple); color: white;
+  border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+  font-family: 'Poppins', sans-serif; cursor: pointer; transition: all 0.25s;
+  box-shadow: 0 4px 12px rgba(124,58,237,0.3);
+}
+.btn:hover { background: var(--purple-dark); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(124,58,237,0.4); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-  .questao { display: none; }
-  .questao.ativa { display: block; }
-  .questao h2 { font-family: 'Playfair Display', serif; font-size: 1.35rem; margin-bottom: 1.5rem; line-height: 1.4; }
-  .opcoes { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
-  .opcao {
-    padding: 1rem 1.2rem; border: 1.5px solid #E5E7EB; border-radius: 12px;
-    cursor: pointer; transition: all 0.2s; font-size: 0.95rem; color: var(--dark); background: white;
-  }
-  .opcao:hover { border-color: var(--purple); background: var(--purple-pale); }
-  .opcao.selecionada { border-color: var(--purple); background: var(--purple-pale); color: var(--purple); font-weight: 500; }
+/* PROGRESSO */
+.progress-wrap { margin-bottom: 1.5rem; }
+.progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.progress-label { font-size: 0.82rem; font-weight: 600; color: var(--gray-700); }
+.progress-pts { font-size: 0.82rem; font-weight: 600; color: var(--purple); }
+.progress-bar { background: var(--gray-100); border-radius: 50px; height: 8px; }
+.progress-fill {
+  height: 100%; border-radius: 50px; transition: width 0.5s ease;
+  background: linear-gradient(90deg, var(--purple), var(--purple-light));
+}
 
-  .nav-questao { display: flex; gap: 1rem; }
-  .btn-outline {
-    flex: 1; padding: 0.85rem; background: transparent; color: var(--purple);
-    border: 1.5px solid var(--purple); border-radius: 12px; font-size: 0.95rem;
-    font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s;
-  }
-  .btn-outline:hover { background: var(--purple-pale); }
-  .btn-next { flex: 2; }
+/* SEÇÃO IDIOMA */
+.secao-idioma {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+  border-radius: 10px; margin-bottom: 1.25rem; font-weight: 600; font-size: 0.9rem;
+}
+.secao-idioma.es { background: var(--es-pale); color: var(--es); border-left: 4px solid var(--es); }
+.secao-idioma.en { background: var(--en-pale); color: var(--en); border-left: 4px solid var(--en); }
 
-  #tela-resultado { display: none; text-align: center; }
-  .resultado-icon { font-size: 4rem; margin-bottom: 1rem; }
-  #tela-resultado h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 0.5rem; }
-  #tela-resultado p { color: var(--gray); margin-bottom: 0.5rem; }
-  .nivel-badge {
-    display: inline-block; background: var(--purple); color: white;
-    padding: 0.6rem 1.5rem; border-radius: 50px; font-size: 1rem;
-    font-weight: 500; margin: 1rem 0 0.5rem;
-  }
-  .pontuacao { font-size: 1.5rem; font-weight: 500; color: var(--purple); margin-bottom: 0.5rem; }
+/* QUESTÃO */
+.questao { display: none; }
+.questao.ativa { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.questao h2 { font-size: 1.2rem; font-weight: 600; color: var(--dark); margin-bottom: 1.25rem; line-height: 1.5; }
+.opcoes { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.75rem; }
+.opcao {
+  padding: 0.9rem 1.1rem; border: 1.5px solid var(--gray-300); border-radius: 10px;
+  cursor: pointer; transition: all 0.2s; font-size: 0.9rem; font-weight: 500;
+  color: var(--gray-700); background: white; display: flex; align-items: center; gap: 0.75rem;
+}
+.opcao .opcao-letra {
+  width: 26px; height: 26px; border-radius: 6px; background: var(--gray-100);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700; flex-shrink: 0; transition: all 0.2s;
+}
+.opcao:hover { border-color: var(--purple); background: var(--purple-pale); }
+.opcao:hover .opcao-letra { background: var(--purple); color: white; }
+.opcao.selecionada { border-color: var(--purple); background: var(--purple-pale); color: var(--purple); }
+.opcao.selecionada .opcao-letra { background: var(--purple); color: white; }
 
-  .resultado-split {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;
-  }
-  .resultado-card {
-    border-radius: 14px; padding: 1rem;
-  }
-  .resultado-card.es { background: #FFF7ED; border: 1px solid #FED7AA; }
-  .resultado-card.en { background: #EFF6FF; border: 1px solid #BFDBFE; }
-  .resultado-card .flag { font-size: 1.5rem; }
-  .resultado-card .pts { font-size: 1.4rem; font-weight: 600; margin: 0.25rem 0; }
-  .resultado-card.es .pts { color: #C2410C; }
-  .resultado-card.en .pts { color: #1D4ED8; }
-  .resultado-card .label { font-size: 0.8rem; color: var(--gray); }
+.nav-questao { display: flex; gap: 0.75rem; }
+.btn-outline {
+  flex: 1; padding: 0.8rem; background: transparent; color: var(--purple);
+  border: 1.5px solid var(--purple-mid); border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+  font-family: 'Poppins', sans-serif; cursor: pointer; transition: all 0.2s;
+}
+.btn-outline:hover { background: var(--purple-pale); border-color: var(--purple); }
+.btn-next { flex: 2; }
 
-  .btn-voltar {
-    display: inline-block; margin-top: 1rem; padding: 0.85rem 2rem;
-    background: var(--purple); color: white; border-radius: 50px;
-    text-decoration: none; font-weight: 500; transition: background 0.2s;
-  }
-  .btn-voltar:hover { background: var(--purple-dark); }
+/* RESULTADO */
+#tela-resultado { display: none; text-align: center; }
+.resultado-icon { font-size: 3.5rem; margin-bottom: 0.75rem; }
+#tela-resultado h2 { font-size: 1.8rem; font-weight: 700; color: var(--dark); margin-bottom: 0.5rem; }
+#tela-resultado > p { color: var(--gray-500); font-size: 0.9rem; margin-bottom: 1.5rem; }
 
-  .msg { padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.9rem; margin-top: 1rem; display: none; }
-  .msg.erro { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; display: block; }
+.resultado-total {
+  background: var(--purple-pale); border: 1px solid var(--purple-mid);
+  border-radius: 14px; padding: 1.25rem; margin-bottom: 1.25rem;
+}
+.resultado-total .total-pts { font-size: 2.5rem; font-weight: 700; color: var(--purple); line-height: 1; }
+.resultado-total .total-label { font-size: 0.8rem; color: var(--gray-500); margin-top: 0.25rem; }
+.nivel-badge {
+  display: inline-block; background: var(--purple); color: white;
+  padding: 0.5rem 1.5rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600;
+  margin-top: 0.75rem;
+}
 
-  #tela-dados { display: block; }
-  #tela-teste { display: none; }
+.resultado-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.resultado-card { border-radius: 14px; padding: 1.25rem; text-align: center; }
+.resultado-card.es { background: var(--es-pale); border: 1px solid var(--es-mid); }
+.resultado-card.en { background: var(--en-pale); border: 1px solid var(--en-mid); }
+.resultado-card .r-flag { font-size: 1.75rem; margin-bottom: 0.25rem; }
+.resultado-card .r-pts { font-size: 1.6rem; font-weight: 700; }
+.resultado-card.es .r-pts { color: var(--es); }
+.resultado-card.en .r-pts { color: var(--en); }
+.resultado-card .r-label { font-size: 0.75rem; color: var(--gray-500); font-weight: 500; }
+.resultado-card .r-acertos { font-size: 0.8rem; font-weight: 600; margin-top: 0.25rem; }
+.resultado-card.es .r-acertos { color: var(--es); }
+.resultado-card.en .r-acertos { color: var(--en); }
+
+.btn-voltar {
+  display: inline-block; padding: 0.85rem 2rem; background: var(--purple);
+  color: white; border-radius: 10px; text-decoration: none; font-weight: 600;
+  font-size: 0.95rem; transition: all 0.25s; box-shadow: 0 4px 12px rgba(124,58,237,0.3);
+}
+.btn-voltar:hover { background: var(--purple-dark); transform: translateY(-1px); }
+
+.msg { padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; margin-top: 0.75rem; display: none; font-weight: 500; }
+.msg.erro { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; display: block; }
+
+#tela-dados { display: block; }
+#tela-teste { display: none; }
+
+@media (max-width: 500px) {
+  .card { padding: 1.75rem 1.25rem; }
+  .idiomas-preview { grid-template-columns: 1fr; }
+  .resultado-split { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -136,11 +183,15 @@
 
     <!-- TELA 1: DADOS -->
     <div id="tela-dados">
-      <div class="card-header">
-        <div class="card-tag">Passo 1 de 2</div>
-        <h1>Seus dados</h1>
-        <p>Preencha antes de começar. O teste tem 5 questões em Espanhol e 5 em Inglês.</p>
+      <div class="card-tag">Passo 1 de 2</div>
+      <h1>Teste de Nivelamento</h1>
+      <p class="card-desc">Preencha seus dados abaixo. O teste tem <strong>10 questões</strong> no total — 5 de Espanhol e 5 de Inglês.</p>
+
+      <div class="idiomas-preview">
+        <div class="idioma-pill es"><span class="flag">🇪🇸</span> 5 questões de Espanhol</div>
+        <div class="idioma-pill en"><span class="flag">🇺🇸</span> 5 questões de Inglês</div>
       </div>
+
       <div class="form-group">
         <label for="nome">Nome completo *</label>
         <input type="text" id="nome" placeholder="Ex: João Silva" required>
@@ -159,16 +210,18 @@
 
     <!-- TELA 2: TESTE -->
     <div id="tela-teste">
-      <div class="card-header">
-        <div class="card-tag">Passo 2 de 2 — Teste de Nivelamento</div>
-        <h1>Responda com calma</h1>
-      </div>
-      <div class="progress-label">
-        <span id="label-questao">Questão 1 de 10</span>
-        <span id="label-pontos">0 pontos</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill" style="width:10%"></div>
+      <div class="card-tag">Passo 2 de 2</div>
+      <h1>Responda com calma</h1>
+      <p class="card-desc" style="margin-bottom:1.5rem">Selecione a melhor resposta para cada questão.</p>
+
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span class="progress-label" id="label-questao">Questão 1 de 10</span>
+          <span class="progress-pts" id="label-pontos">0 / 100 pts</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width:10%"></div>
+        </div>
       </div>
 
       <div id="questoes-container"></div>
@@ -183,22 +236,29 @@
     <div id="tela-resultado">
       <div class="resultado-icon">🎉</div>
       <h2>Teste concluído!</h2>
-      <p>Seu resultado foi salvo. A secretaria entrará em contato em breve.</p>
-      <div class="pontuacao" id="resultado-pontos"></div>
+      <p>Resultado salvo! A secretaria entrará em contato em breve.</p>
+
+      <div class="resultado-total">
+        <div class="total-pts" id="resultado-pontos">0</div>
+        <div class="total-label">pontos de 100</div>
+        <div class="nivel-badge" id="resultado-nivel">—</div>
+      </div>
+
       <div class="resultado-split">
         <div class="resultado-card es">
-          <div class="flag">🇪🇸</div>
-          <div class="pts" id="pts-es">0/50</div>
-          <div class="label">Espanhol</div>
+          <div class="r-flag">🇪🇸</div>
+          <div class="r-pts" id="pts-es">0</div>
+          <div class="r-label">pontos — Espanhol</div>
+          <div class="r-acertos" id="acertos-es">0 de 5 certas</div>
         </div>
         <div class="resultado-card en">
-          <div class="flag">🇺🇸</div>
-          <div class="pts" id="pts-en">0/50</div>
-          <div class="label">Inglês</div>
+          <div class="r-flag">🇺🇸</div>
+          <div class="r-pts" id="pts-en">0</div>
+          <div class="r-label">pontos — Inglês</div>
+          <div class="r-acertos" id="acertos-en">0 de 5 certas</div>
         </div>
       </div>
-      <div class="nivel-badge" id="resultado-nivel"></div>
-      <br>
+
       <a href="index.html" class="btn-voltar">Voltar ao site</a>
     </div>
 
@@ -206,213 +266,143 @@
 </div>
 
 <script>
-  const SUPABASE_URL = 'https://newxlxnehddlogeyyhjf.supabase.co';
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ld3hseG5laGRkbG9nZXl5aGpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4ODYwNTUsImV4cCI6MjA5NTQ2MjA1NX0.blrBofr-kO8jMRpyYbKLsj_z2deTgzYeU6Rx-z1VzM0';
-  const { createClient } = supabase;
-  const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL = 'https://newxlxnehddlogeyyhjf.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ld3hseG5laGRkbG9nZXl5aGpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4ODYwNTUsImV4cCI6MjA5NTQ2MjA1NX0.blrBofr-kO8jMRpyYbKLsj_z2deTgzYeU6Rx-z1VzM0';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const questoes = [
-    // ---- ESPANHOL (5 questões) ----
-    {
-      idioma: "es",
-      pergunta: "¿Cuál es la forma correcta del verbo? 'Ayer yo ___ al supermercado.'",
-      opcoes: ["voy", "fui", "iré", "iba"],
-      correta: 1, pontos: 10
-    },
-    {
-      idioma: "es",
-      pergunta: "Elige la oración correcta:",
-      opcoes: ["Ella tiene veinte años.", "Ella tiene veinte año.", "Ella tiene viente años.", "Ella tiene veinte añas."],
-      correta: 0, pontos: 10
-    },
-    {
-      idioma: "es",
-      pergunta: "'Nosotros ___ estudiando español desde hace dos años.' Complete correctamente:",
-      opcoes: ["estamos", "somos", "tenemos", "hacemos"],
-      correta: 0, pontos: 10
-    },
-    {
-      idioma: "es",
-      pergunta: "¿Cuál es el uso correcto de 'por' y 'para'?",
-      opcoes: ["Este regalo es por ti.", "Este regalo es para ti.", "Este regalo está para ti.", "Este regalo está por ti."],
-      correta: 1, pontos: 10
-    },
-    {
-      idioma: "es",
-      pergunta: "Si yo ___ más tiempo, aprendería otro idioma.",
-      opcoes: ["tengo", "tuve", "tuviera", "tendré"],
-      correta: 2, pontos: 10
-    },
-    // ---- INGLÊS (5 questões) ----
-    {
-      idioma: "en",
-      pergunta: "She ___ to school every day.",
-      opcoes: ["go", "goes", "going", "gone"],
-      correta: 1, pontos: 10
-    },
-    {
-      idioma: "en",
-      pergunta: "Choose the correct sentence:",
-      opcoes: ["He don't like coffee.", "He doesn't like coffee.", "He not like coffee.", "He no like coffee."],
-      correta: 1, pontos: 10
-    },
-    {
-      idioma: "en",
-      pergunta: "They have lived here ___ 2010.",
-      opcoes: ["for", "since", "during", "while"],
-      correta: 1, pontos: 10
-    },
-    {
-      idioma: "en",
-      pergunta: "If I ___ rich, I would travel the world.",
-      opcoes: ["am", "was", "were", "be"],
-      correta: 2, pontos: 10
-    },
-    {
-      idioma: "en",
-      pergunta: "The report ___ by the manager yesterday.",
-      opcoes: ["wrote", "was written", "has written", "is writing"],
-      correta: 1, pontos: 10
-    },
-  ];
+const questoes = [
+  { idioma:'es', pergunta:"¿Cuál es la forma correcta del verbo? 'Ayer yo ___ al supermercado.'", opcoes:["voy","fui","iré","iba"], correta:1, pontos:10 },
+  { idioma:'es', pergunta:"Elige la oración correcta:", opcoes:["Ella tiene veinte años.","Ella tiene veinte año.","Ella tiene viente años.","Ella tiene veinte añas."], correta:0, pontos:10 },
+  { idioma:'es', pergunta:"'Nosotros ___ estudiando español desde hace dos años.' Complete correctamente:", opcoes:["estamos","somos","tenemos","hacemos"], correta:0, pontos:10 },
+  { idioma:'es', pergunta:"¿Cuál es el uso correcto de 'para'?", opcoes:["Este regalo es por ti.","Este regalo es para ti.","Este regalo está para ti.","Este regalo está por ti."], correta:1, pontos:10 },
+  { idioma:'es', pergunta:"Si yo ___ más tiempo, aprendería otro idioma.", opcoes:["tengo","tuve","tuviera","tendré"], correta:2, pontos:10 },
+  { idioma:'en', pergunta:"She ___ to school every day.", opcoes:["go","goes","going","gone"], correta:1, pontos:10 },
+  { idioma:'en', pergunta:"Choose the correct sentence:", opcoes:["He don't like coffee.","He doesn't like coffee.","He not like coffee.","He no like coffee."], correta:1, pontos:10 },
+  { idioma:'en', pergunta:"They have lived here ___ 2010.", opcoes:["for","since","during","while"], correta:1, pontos:10 },
+  { idioma:'en', pergunta:"If I ___ rich, I would travel the world.", opcoes:["am","was","were","be"], correta:2, pontos:10 },
+  { idioma:'en', pergunta:"The report ___ by the manager yesterday.", opcoes:["wrote","was written","has written","is writing"], correta:1, pontos:10 },
+];
 
-  let atual = 0;
-  let respostas = [];
-  let dadosCandidato = {};
+const letras = ['A','B','C','D'];
+let atual = 0;
+let respostas = [];
+let dadosCandidato = {};
 
-  function iniciarTeste() {
-    const nome = document.getElementById('nome').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const telefone = document.getElementById('telefone').value.trim();
-    const msg = document.getElementById('msg-dados');
+function iniciarTeste() {
+  const nome = document.getElementById('nome').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const telefone = document.getElementById('telefone').value.trim();
+  const msg = document.getElementById('msg-dados');
+  if (!nome || !email) { msg.textContent = 'Por favor, preencha nome e e-mail.'; msg.className = 'msg erro'; return; }
+  if (!email.includes('@')) { msg.textContent = 'Insira um e-mail válido.'; msg.className = 'msg erro'; return; }
+  dadosCandidato = { nome, email, telefone };
+  msg.className = 'msg';
+  document.getElementById('tela-dados').style.display = 'none';
+  document.getElementById('tela-teste').style.display = 'block';
+  renderQuestoes();
+}
 
-    if (!nome || !email) {
-      msg.textContent = 'Por favor, preencha nome e e-mail.';
-      msg.className = 'msg erro';
-      return;
-    }
-    if (!email.includes('@')) {
-      msg.textContent = 'Por favor, insira um e-mail válido.';
-      msg.className = 'msg erro';
-      return;
-    }
+function renderQuestoes() {
+  const container = document.getElementById('questoes-container');
+  container.innerHTML = '';
+  questoes.forEach((q, i) => {
+    const isNewSection = i === 0 || questoes[i-1].idioma !== q.idioma;
+    const div = document.createElement('div');
+    div.className = 'questao' + (i === 0 ? ' ativa' : '');
+    div.id = 'q' + i;
+    div.innerHTML = `
+      ${isNewSection ? `<div class="secao-idioma ${q.idioma}">${q.idioma === 'es' ? '🇪🇸 Seção de Espanhol (questões 1–5)' : '🇺🇸 Seção de Inglês (questões 6–10)'}</div>` : ''}
+      <h2>${i+1}. ${q.pergunta}</h2>
+      <div class="opcoes">
+        ${q.opcoes.map((op, j) => `
+          <div class="opcao" onclick="selecionarOpcao(${i},${j})" id="op-${i}-${j}">
+            <span class="opcao-letra">${letras[j]}</span>${op}
+          </div>`).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+  atualizarUI();
+}
 
-    dadosCandidato = { nome, email, telefone };
-    msg.className = 'msg';
-    document.getElementById('tela-dados').style.display = 'none';
-    document.getElementById('tela-teste').style.display = 'block';
-    renderQuestoes();
-  }
+function selecionarOpcao(qi, oi) {
+  respostas[qi] = oi;
+  document.querySelectorAll(`#q${qi} .opcao`).forEach(el => el.classList.remove('selecionada'));
+  document.getElementById(`op-${qi}-${oi}`).classList.add('selecionada');
+}
 
-  function renderQuestoes() {
-    const container = document.getElementById('questoes-container');
-    container.innerHTML = '';
-    questoes.forEach((q, i) => {
-      const tagClass = q.idioma === 'es' ? 'idioma-es' : 'idioma-en';
-      const tagLabel = q.idioma === 'es' ? '🇪🇸 Espanhol' : '🇺🇸 Inglês';
-      const div = document.createElement('div');
-      div.className = 'questao' + (i === 0 ? ' ativa' : '');
-      div.id = 'q' + i;
-      div.innerHTML = `
-        <div class="idioma-tag ${tagClass}">${tagLabel}</div>
-        <h2>${i + 1}. ${q.pergunta}</h2>
-        <div class="opcoes">
-          ${q.opcoes.map((op, j) => `
-            <div class="opcao" onclick="selecionarOpcao(${i}, ${j})" id="op-${i}-${j}">${op}</div>
-          `).join('')}
-        </div>
-      `;
-      container.appendChild(div);
-    });
+function proximaQuestao() {
+  if (respostas[atual] === undefined) { alert('Por favor, selecione uma resposta.'); return; }
+  if (atual < questoes.length - 1) {
+    document.getElementById('q'+atual).classList.remove('ativa');
+    atual++;
+    document.getElementById('q'+atual).classList.add('ativa');
+    atualizarUI();
+  } else { finalizarTeste(); }
+}
+
+function questaoAnterior() {
+  if (atual > 0) {
+    document.getElementById('q'+atual).classList.remove('ativa');
+    atual--;
+    document.getElementById('q'+atual).classList.add('ativa');
     atualizarUI();
   }
+}
 
-  function selecionarOpcao(questaoIdx, opcaoIdx) {
-    respostas[questaoIdx] = opcaoIdx;
-    document.querySelectorAll(`#q${questaoIdx} .opcao`).forEach(el => el.classList.remove('selecionada'));
-    document.getElementById(`op-${questaoIdx}-${opcaoIdx}`).classList.add('selecionada');
-  }
+function atualizarUI() {
+  document.getElementById('label-questao').textContent = `Questão ${atual+1} de ${questoes.length}`;
+  document.getElementById('progress-fill').style.width = `${((atual+1)/questoes.length)*100}%`;
+  document.getElementById('btn-anterior').style.display = atual > 0 ? 'block' : 'none';
+  document.getElementById('btn-proximo').textContent = atual === questoes.length-1 ? 'Finalizar teste ✓' : 'Próxima →';
+  let pts = 0;
+  respostas.forEach((r,i) => { if (r === questoes[i].correta) pts += questoes[i].pontos; });
+  document.getElementById('label-pontos').textContent = `${pts} / 100 pts`;
+}
 
-  function proximaQuestao() {
-    if (respostas[atual] === undefined) {
-      alert('Por favor, selecione uma resposta.');
-      return;
+function calcularNivel(pts) {
+  if (pts <= 20) return 'Básico';
+  if (pts <= 40) return 'Elementar';
+  if (pts <= 60) return 'Intermediário';
+  if (pts <= 80) return 'Intermediário Avançado';
+  return 'Avançado';
+}
+
+async function finalizarTeste() {
+  let ptsEs = 0, ptsEn = 0, acEs = 0, acEn = 0;
+  respostas.forEach((r,i) => {
+    if (r === questoes[i].correta) {
+      if (questoes[i].idioma === 'es') { ptsEs += questoes[i].pontos; acEs++; }
+      else { ptsEn += questoes[i].pontos; acEn++; }
     }
-    if (atual < questoes.length - 1) {
-      document.getElementById('q' + atual).classList.remove('ativa');
-      atual++;
-      document.getElementById('q' + atual).classList.add('ativa');
-      atualizarUI();
-    } else {
-      finalizarTeste();
-    }
+  });
+  const total = ptsEs + ptsEn;
+  const nivel = calcularNivel(total);
+
+  document.getElementById('btn-proximo').textContent = 'Salvando...';
+  document.getElementById('btn-proximo').disabled = true;
+
+  const { error } = await db.from('candidatos').insert([{
+    nome: dadosCandidato.nome, email: dadosCandidato.email,
+    telefone: dadosCandidato.telefone || null, nivel, pontuacao: total
+  }]);
+
+  if (error) {
+    alert('Erro ao salvar. Tente novamente.');
+    document.getElementById('btn-proximo').textContent = 'Finalizar teste ✓';
+    document.getElementById('btn-proximo').disabled = false;
+    return;
   }
 
-  function questaoAnterior() {
-    if (atual > 0) {
-      document.getElementById('q' + atual).classList.remove('ativa');
-      atual--;
-      document.getElementById('q' + atual).classList.add('ativa');
-      atualizarUI();
-    }
-  }
-
-  function atualizarUI() {
-    const total = questoes.length;
-    document.getElementById('label-questao').textContent = `Questão ${atual + 1} de ${total}`;
-    document.getElementById('progress-fill').style.width = `${((atual + 1) / total) * 100}%`;
-    document.getElementById('btn-anterior').style.display = atual > 0 ? 'block' : 'none';
-    document.getElementById('btn-proximo').textContent = atual === total - 1 ? 'Finalizar teste ✓' : 'Próxima →';
-
-    let pts = 0;
-    respostas.forEach((r, i) => { if (r === questoes[i].correta) pts += questoes[i].pontos; });
-    document.getElementById('label-pontos').textContent = `${pts} pontos`;
-  }
-
-  function calcularNivel(pontos) {
-    if (pontos <= 20) return 'Básico';
-    if (pontos <= 40) return 'Elementar';
-    if (pontos <= 60) return 'Intermediário';
-    if (pontos <= 80) return 'Intermediário Avançado';
-    return 'Avançado';
-  }
-
-  async function finalizarTeste() {
-    let ptsEs = 0, ptsEn = 0;
-    respostas.forEach((r, i) => {
-      if (r === questoes[i].correta) {
-        if (questoes[i].idioma === 'es') ptsEs += questoes[i].pontos;
-        else ptsEn += questoes[i].pontos;
-      }
-    });
-    const total = ptsEs + ptsEn;
-    const nivel = calcularNivel(total);
-
-    document.getElementById('btn-proximo').textContent = 'Salvando...';
-    document.getElementById('btn-proximo').disabled = true;
-
-    const { error } = await db.from('candidatos').insert([{
-      nome: dadosCandidato.nome,
-      email: dadosCandidato.email,
-      telefone: dadosCandidato.telefone || null,
-      nivel: nivel,
-      pontuacao: total
-    }]);
-
-    if (error) {
-      alert('Erro ao salvar resultado. Por favor, tente novamente.');
-      document.getElementById('btn-proximo').textContent = 'Finalizar teste ✓';
-      document.getElementById('btn-proximo').disabled = false;
-      return;
-    }
-
-    document.getElementById('tela-teste').style.display = 'none';
-    document.getElementById('tela-resultado').style.display = 'block';
-    document.getElementById('resultado-pontos').textContent = `${total} / 100 pontos`;
-    document.getElementById('resultado-nivel').textContent = `Nível: ${nivel}`;
-    document.getElementById('pts-es').textContent = `${ptsEs}/50`;
-    document.getElementById('pts-en').textContent = `${ptsEn}/50`;
-  }
+  document.getElementById('tela-teste').style.display = 'none';
+  document.getElementById('tela-resultado').style.display = 'block';
+  document.getElementById('resultado-pontos').textContent = total;
+  document.getElementById('resultado-nivel').textContent = `Nível: ${nivel}`;
+  document.getElementById('pts-es').textContent = ptsEs;
+  document.getElementById('acertos-es').textContent = `${acEs} de 5 certas`;
+  document.getElementById('pts-en').textContent = ptsEn;
+  document.getElementById('acertos-en').textContent = `${acEn} de 5 certas`;
+}
 </script>
 </body>
 </html>
